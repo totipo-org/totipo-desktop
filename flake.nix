@@ -8,14 +8,9 @@
       url = "github:ingon/java-dev-tools";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    llm-agents.url = "github:numtide/llm-agents.nix";
-    jailed-agents = {
-      url = "github:andersonjoseph/jailed-agents";
-      inputs.llm-agents.follows = "llm-agents";
-    };
   };
 
-  outputs = { self, nixpkgs, flake-utils, jailed-agents, java-dev-tools, ... }:
+  outputs = { self, nixpkgs, flake-utils, java-dev-tools }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs {
@@ -78,21 +73,7 @@
             jdk
             gradle
             pkgs.coreutils
-
-            (jailed-agents.lib.${system}.makeJailedCodex {
-              fwdEnv = [ "JAVA_HOME" ];
-
-              extraPkgs = [
-                jdk
-                gradle
-              ];
-            })
           ] ++ javaEditor.packages;
         });
       });
-
-  nixConfig = {
-    extra-substituters = [ "https://cache.numtide.com" ];
-    extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
-  };
 }
